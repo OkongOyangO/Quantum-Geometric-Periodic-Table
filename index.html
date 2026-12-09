@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quantum Geometric Periodic Table</title>
+<meta name="description" content="Interactive periodic table of nonlinear conductivity: choose a formalism, an order in the electric field and an order in the lifetime, and read the expression, its quantum geometry, its derivation and its references.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="css/intro.css">
+<script>if (!location.hash || location.hash === '#home') document.documentElement.classList.add('intro-on');</script>
+</head>
+<body>
+<div id="intro" aria-label="Opening screen">
+  <canvas id="stars" aria-hidden="true"></canvas>
+  <div class="sky" id="sky" aria-hidden="true"></div>
+  <div class="hero">
+    <h1><span>Quantum</span> <span>Geometric</span><br><span>Periodic</span> <span>Table</span></h1>
+    <p class="sub">Every response, order by order, written in the geometry of Bloch states.</p>
+    <div class="mods">
+      <button type="button" class="mod" id="enter-transport">
+        <div class="pic"><img src="img/hallbar_six_terminal_v4.svg" alt="Six-terminal Hall bar: a current at frequency omega, longitudinal and transverse voltages at its harmonics" width="340" height="192"></div>
+        <h2>Nonlinear Transport <i>&rarr;</i></h2>
+        <p>Conductivity at any order in field and lifetime.</p>
+      </button>
+      <div class="mod soon" aria-disabled="true">
+        <div class="pic"><span>&middot;&middot;&middot;</span></div>
+        <h2>Coming Soon&hellip;</h2>
+        <p>More responses are on the way.</p>
+      </div>
+    </div>
+  </div>
+</div>
+<header class="top">
+  <div class="wrap">
+    <div class="toplinks">
+      <!-- Paper link: put the arXiv / journal address in data-href once the paper is public. Empty = the button asks to cite data-cite (link data-cite-href) until then. -->
+      <a class="paperbtn" id="paperlink" data-href="" data-cite-href="https://iopscience.iop.org/article/10.1088/1361-6633/ade454/meta" data-cite="Rep. Prog. Phys. 88, 076502" data-cite-title="Y. Jiang, T. Holder, and B. Yan, Revealing quantum geometry in nonlinear quantum materials, Rep. Prog. Phys. 88, 076502 (2025)" target="_blank" rel="noopener">Paper <span aria-hidden="true">&#8599;</span></a>
+      <button type="button" class="homebtn" id="home">&larr; Home</button>
+    </div>
+    <h1>Quantum Geometric Periodic Table</h1>
+    <p class="lede">The conductivity at every order in the electric field \(E^N\) and the lifetime \(\tau^{N-L}\), written in Drude terms, Berry curvature multipoles and multipoles of the dressed Berry connection.</p>
+    <nav class="tabs" role="tablist">
+      <button role="tab" data-tab="table" aria-selected="true">Periodic table</button>
+      <button role="tab" data-tab="about" aria-selected="false">About</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="tab-table" class="tabpanel">
+    <div class="step">
+      <h2><span class="num">1</span> Choose a formalism</h2>
+      <div id="formalisms" class="formalisms" role="radiogroup" aria-label="Formalism"></div>
+    </div>
+
+    <div class="step">
+      <div class="steprow">
+        <h2><span class="num">2</span> Choose an order in \(E\) and in \(\tau\)</h2>
+      </div>
+      <div class="boardwrap">
+      <div class="board">
+        <div id="align" class="seg alignseg" role="group" aria-label="Horizontal axis">
+          <button type="button" data-ax="0" aria-pressed="true">Align by layer \(L\)</button>
+          <button type="button" data-ax="1" aria-pressed="false">Align by power of \(\tau\)</button>
+        </div>
+        <div id="gridscroll" class="gridscroll">
+          <div id="grid" class="grid" role="grid" aria-label="Periodic table of conductivity layers"></div>
+        </div>
+      </div>
+      <div class="side">
+        <aside id="peek" class="peek" aria-live="polite" aria-label="Expression of the selected layer"></aside>
+        <aside id="rule" class="rule" aria-live="polite" aria-label="Cells of the dressed Berry connection used by the selected layer"></aside>
+      </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <h2><span class="num">3</span> Read the layer</h2>
+      <article id="detail" class="detail" aria-live="polite"></article>
+    </div>
+  </section>
+
+  <section id="tab-about" class="tabpanel" hidden>
+    <h2>About</h2>
+    <p>This site accompanies <em>Quantum Geometric Periodic Table in Dressed State Formalism</em> by Yiyang Jiang and Binghai Yan. Each tile of the table is one layer of the conductivity \(\sigma^{(N)}\): the coefficient of \(\tau^{N-L}\). The expressions are generated from the layer formula of the Supplemental Material, so they hold at every order shown.</p>
+    <p>The table follows Fig. 2(c) of the paper. Rows are the order in the field. Columns are the layers: like the groups of elements, a column shares the same geometric quantities, and going down a column each quantity gains one momentum derivative.</p>
+    <h2>All references</h2>
+    <ol id="allrefs" class="refs"></ol>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>Prototype. Formulas from the manuscript and its Supplemental Material.</p>
+</footer>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script>window.QGPT_PUBLIC = { mode: "submitted", noCells: true };</script>
+<script defer src="data/refs.js"></script>
+<script defer src="data/content.js"></script>
+<script defer src="js/engine.js"></script>
+<script defer src="js/app.js"></script>
+<script defer src="js/intro.js"></script>
+<script defer src="js/bg.js"></script>
+</body>
+</html>
