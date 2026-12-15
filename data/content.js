@@ -163,20 +163,111 @@ window.QGPT_CONTENT = {
   }
  },
  "cells": {
+  "1,r": {
+   "tex": "\\tilde{\\mathcal A}^{(1,r)}_{a;b}=2\\,\\mathrm{Re}\\bigl[(-i)^r\\mathcal Q^{(r+1)}_{ab}\\bigr]\\propto\\begin{cases}g^{(r+1)}_{ab},&r\\ \\text{even}\\\\ \\Omega^{(r+1)}_{ab},&r\\ \\text{odd}\\end{cases}",
+   "uses": [
+    "Q"
+   ]
+  },
   "1,0": {
+   "tex": "\\tilde{\\mathcal A}^{(1,0)}_{a;b}=G_{ab}=2g^{(1)}_{ab}",
    "name": "Berry connection polarizability (positional shift)",
+   "uses": [
+    "Q"
+   ],
    "refs": [
     "gao2014field",
     "komissarov2024quantum"
    ]
   },
   "2,0": {
+   "tex": "\\tilde{\\mathcal A}^{(2,0)}_{a;bc}=3\\bigl[\\mathcal C''^{(1)}-\\mathcal L'^{(1)}\\bigr]_{(abc)}+\\tfrac12\\partial_c\\Omega^{(2)}_{ab}",
    "name": "Second-order static cell; its symmetric part is the tensor of the third-order intrinsic Hall effect",
+   "uses": [
+    "C",
+    "L3",
+    "Q"
+   ],
    "refs": [
     "xiang2022third"
    ]
+  },
+  "2,1": {
+   "tex": "\\tilde{\\mathcal A}^{(2,1)}_{a;bc}=-6\\bigl[\\mathcal C'^{(2)}_{abc}-\\mathcal C'^{(2)}_{(abc)}\\bigr]+3\\,\\partial_{(a}g^{(3)}_{bc)}-6\\bigl[\\mathcal L''^{(2)}_{abc}-\\mathcal L''^{(2)}_{(abc)}\\bigr]",
+   "uses": [
+    "C",
+    "L3",
+    "Q"
+   ]
+  },
+  "3,0": {
+   "tex": "\\begin{aligned}\\tilde{\\mathcal A}^{(3,0)}_{a;bcd}={}&-\\tfrac43\\,\\partial_a\\mathcal C'^{(2)}_{bcd}-8\\,\\mathcal C''^{(1)}_{(abc;d)}-2\\bigl[\\mathcal D'^{(1)}_{ab;cd}+\\mathcal D'^{(1)}_{bc;da}\\bigr]\\\\&+\\tfrac23\\,\\partial_a\\mathcal L''^{(2)}_{bcd}+2\\,\\partial_d\\mathcal L''^{(2)}_{abc}-4\\,g^{(2)}_{(ab}g^{(1)}_{cd)}+4\\,\\mathcal L'^{(1)}_{(abcd)}\\end{aligned}",
+   "uses": [
+    "C",
+    "C3",
+    "D",
+    "L3",
+    "L4",
+    "Q"
+   ]
   }
  },
+ "blocks": [
+  {
+   "id": "A",
+   "sym": "\\mathcal A^a_{mn},\\ \\xi^a_m",
+   "def": "i\\langle u_m\\vert\\partial_au_n\\rangle,\\ \\ i\\langle u_m\\vert\\partial_au_m\\rangle",
+   "name": "Interband and intraband Berry connection"
+  },
+  {
+   "id": "cov",
+   "sym": "(X)_{mn;c}",
+   "def": "(\\partial_c-i\\xi^c_m+i\\xi^c_n)X_{mn}",
+   "name": "Covariant derivative"
+  },
+  {
+   "id": "bn",
+   "sym": "\\overline{X}_{mn},\\ (\\overline{X}_{(r)})_{mn}",
+   "def": "X_{mn}/\\varepsilon_{mn},\\ \\ X_{mn}/\\varepsilon^r_{mn}",
+   "name": "Band normalization (b.-n.)"
+  },
+  {
+   "id": "Q",
+   "sym": "\\mathcal Q^{(r)}_{ab}=g-\\tfrac i2\\Omega",
+   "def": "\\bigl(\\overline{\\mathcal A}{}^a_{(r)}\\mathcal A^b\\bigr)_{nn}",
+   "name": "(b.-n.) quantum geometric tensor"
+  },
+  {
+   "id": "C",
+   "sym": "\\mathcal C^{(r)}_{abc}=\\mathcal C'+i\\mathcal C''",
+   "def": "\\bigl(\\overline{\\mathcal A}{}^a_{(r)}\\,(\\overline{\\mathcal A}{}^b)_{;c}\\bigr)_{nn}",
+   "name": "(b.-n.) quantum connection"
+  },
+  {
+   "id": "C3",
+   "sym": "\\mathcal C^{(r)}_{abc;d}=\\mathcal C'+i\\mathcal C''",
+   "def": "\\bigl(\\overline{\\mathcal A}{}^a_{(r)}\\mathcal A^b\\,\\overline{(\\overline{\\mathcal A}{}^c)_{;d}}\\bigr)_{nn}",
+   "name": "(b.-n.) 3-band quantum connection"
+  },
+  {
+   "id": "D",
+   "sym": "\\mathcal D^{(r)}_{ab;cd}=\\mathcal D'+i\\mathcal D''",
+   "def": "\\bigl(\\overline{\\mathcal A}{}^a_{(r)}\\,\\bigl(\\overline{(\\overline{\\mathcal A}{}^b)_{;c}}\\bigr)_{;d}\\bigr)_{nn}",
+   "name": "(b.-n.) 2nd-order quantum connection"
+  },
+  {
+   "id": "L3",
+   "sym": "\\mathcal L^{(r)}_{abc}=\\mathcal L'+i\\mathcal L''",
+   "def": "\\bigl(\\overline{\\mathcal A}{}^a_{(r)}\\mathcal A^b\\,\\overline{\\mathcal A}{}^c\\bigr)_{nn}",
+   "name": "(b.-n.) 3-band loop"
+  },
+  {
+   "id": "L4",
+   "sym": "\\mathcal L^{(r)}_{abcd}=\\mathcal L'+i\\mathcal L''",
+   "def": "\\bigl(\\overline{\\mathcal A}{}^a_{(r)}\\mathcal A^b\\,\\overline{\\mathcal A^c\\,\\overline{\\mathcal A}{}^d}\\bigr)_{nn}",
+   "name": "(b.-n.) 4-band loop"
+  }
+ ],
  "conventions": [
   "\\(\\langle X\\rangle\\equiv-e\\sum_n\\int_{\\mathbf k}f_nX_n\\); \\(\\langle X\\rangle_i\\) uses \\(\\delta f^{(i)}_n\\) in place of \\(f_n\\).",
   "\\(j^{(N)}_a=\\sigma^{(N)}_{a;c_1\\cdots c_N}E_{c_1}\\cdots E_{c_N}\\); the expressions are averaged over the permutations of \\(c_1\\cdots c_N\\).",

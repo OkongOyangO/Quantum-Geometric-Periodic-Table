@@ -281,6 +281,9 @@
   function cellInfo(j, r) {
     var c = C.cells[j + ',' + r];
     if (c) return c;
+    /* @cells-begin */
+    if (j === 1) return { tex: '\\tilde{\\mathcal A}^{(1,' + r + ')}_{a;b}=2\\,\\mathrm{Re}\\bigl[(-i)^{' + r + '}\\mathcal Q^{(' + (r + 1) + ')}_{ab}\\bigr]\\propto ' + (r % 2 ? '\\Omega' : 'g') + '^{(' + (r + 1) + ')}_{ab}' };
+    /* @cells-end */
     return null;
   }
   /* v12: small box that stays in the window and shows the expression of the selected tile */
@@ -531,7 +534,81 @@
   }
 
 
-  function renderCells() {}
+  /* @cells-begin */
+  /* ---------- v22: cell page (Geometric quantities): grid of (N, r) as Fig. 2(b), peek with the geometric form, derivation ---------- */
+  var CL = window.QGPT_CELLS;
+  function cellKey(N, r) { return N === 1 ? '1,r' : N + ',' + r; }
+  function cellTabulated(N, r) { return N === 1 || !!C.cells[N + ',' + r]; }
+  function cellHint(N, r) {
+    if (N === 1) return r === 0 ? 'G_{ab}' : (r % 2 ? '\\Omega^{(' + (r + 1) + ')}_{ab}' : 'g^{(' + (r + 1) + ')}_{ab}');
+    return CL.hint[N + ',' + r] || null;
+  }
+  /* the cell written in geometric quantities, one term group per line */
+  function cellPeekTex(N, r) {
+    var lhs = '\\tilde{\\mathcal A}^{(' + N + ',' + r + ')}_{a;' + ['b', 'bc', 'bcd', 'bcde'][N - 1] + '}';
+    if (N === 1) {
+      var f = E.cellForm(1, r, 'a', ['b']), co = f.num === 1 ? '' : f.num === -1 ? '-' : String(f.num);
+      return '\\begin{aligned}' + lhs + '&=2\\,\\mathrm{Re}' + (r === 0 ? '\\,' : '\\bigl[') + (r === 0 ? '' : r === 1 ? '-i' : '(-i)^{' + r + '}') + '\\mathcal Q^{(' + (r + 1) + ')}_{ab}' + (r === 0 ? '' : '\\bigr]') + '\\\\&=' + co + f.tex.replace('a b', 'ab') + '\\end{aligned}';
+    }
+    var k = N + ',' + r;
+    if (k === '2,0') return '\\begin{aligned}' + lhs + '={}&3\\bigl[\\mathcal C\'\'^{(1)}-\\mathcal L\'^{(1)}\\bigr]_{(abc)}\\\\&+\\tfrac12\\partial_c\\Omega^{(2)}_{ab}\\end{aligned}';
+    if (k === '2,1') return '\\begin{aligned}' + lhs + '={}&-6\\bigl[\\mathcal C\'^{(2)}_{abc}-\\mathcal C\'^{(2)}_{(abc)}\\bigr]\\\\&+3\\,\\partial_{(a}g^{(3)}_{bc)}\\\\&-6\\bigl[\\mathcal L\'\'^{(2)}_{abc}-\\mathcal L\'\'^{(2)}_{(abc)}\\bigr]\\end{aligned}';
+    if (k === '3,0') return '\\begin{aligned}' + lhs + '={}&-\\tfrac43\\,\\partial_a\\mathcal C\'^{(2)}_{bcd}-8\\,\\mathcal C\'\'^{(1)}_{(abc;d)}\\\\&-2\\bigl[\\mathcal D\'^{(1)}_{ab;cd}+\\mathcal D\'^{(1)}_{bc;da}\\bigr]\\\\&+\\tfrac23\\,\\partial_a\\mathcal L\'\'^{(2)}_{bcd}+2\\,\\partial_d\\mathcal L\'\'^{(2)}_{abc}\\\\&-4\\,g^{(2)}_{(ab}g^{(1)}_{cd)}+4\\,\\mathcal L\'^{(1)}_{(abcd)}\\end{aligned}';
+    return null;
+  }
+  function cellName(N, r) {
+    if (N === 1 && r === 0) return C.cells['1,0'].name;
+    if (N === 1) return 'Band-normalized ' + (r % 2 ? 'Berry curvature' : 'quantum metric') + ' of order ' + (r + 1);
+    var c = C.cells[N + ',' + r]; return c && c.name ? c.name : 'Cell (' + N + ',' + r + ')';
+  }
+  function renderCells() {
+    var g = $('#cgrid'); if (!g) return; g.innerHTML = '';
+    g.style.gridTemplateColumns = 'auto repeat(' + CMAX + ', minmax(128px, 1fr))';
+    g.appendChild(el('div', { class: 'colhead' }, ''));
+    for (var r = 0; r < CMAX; r++) g.appendChild(el('div', { class: 'colhead' }, '<span class="pill tau">' + tex('r=' + r) + '</span>'));
+    for (var N = 1; N <= CMAX; N++) {
+      g.appendChild(el('div', { class: 'rowhead' }, '<span class="pill rowpill">' + tex('N=' + N) + '</span>'));
+      for (r = 0; r < CMAX; r++) {
+        if (N + r > CMAX) { g.appendChild(el('div', { class: 'tile empty' }, '')); continue; }
+        var h = cellHint(N, r), L = N + r + 1;
+        var t = el('button', { type: 'button', class: 'tile ctile g' + Math.min(L, 7) + (cellTabulated(N, r) ? '' : ' untab'), role: 'gridcell', 'data-n': N, 'data-r': r,
+          'aria-selected': String(N === cellSel.N && r === cellSel.r), 'aria-label': 'Cell (' + N + ',' + r + ')' },
+          '<span class="pow">' + tex('L=' + L) + '</span><span class="sum"><span class="csym">' + tex('\\tilde{\\mathcal A}^{(' + N + ',' + r + ')}') + '</span>'
+          + '<span class="chint">' + (h ? tex(h) : 'not tabulated') + '</span></span>');
+        (function (N, r) { t.addEventListener('click', function () { cellSel = { N: N, r: r }; renderCells(); writeHash(); }); })(N, r);
+        g.appendChild(t);
+      }
+    }
+    renderCellPeek(); renderCellDetail();
+  }
+  function renderCellPeek() {
+    var box = $('#cpeek'), N = cellSel.N, r = cellSel.r, x = cellPeekTex(N, r);
+    var h = '<div class="peekhead"><span class="peekname">' + cellName(N, r) + '</span><span class="tag">Cell ' + tex('(' + N + ',' + r + ')') + ', enters ' + tex('L=' + (N + r + 1)) + '</span>'
+      + '<a class="more" href="#cdetail">Derivation &darr;</a></div>';
+    h += '<div class="expr">' + (x ? tex(x, true) : '<span class="muted">Not tabulated in the paper; it follows from the recursion of the dressed projector (' + (PUB ? 'Supplemental Material, Sec.\u00a0S3' : 'see the derivation') + ').</span>') + '</div>';
+    box.innerHTML = h; prose(box.querySelector('.peekname')); fitPeek(box);
+    box.querySelector('.more').addEventListener('click', function (e) { e.preventDefault(); $('#cdetail').scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+    reveal(box.querySelector('.expr'), 6);
+  }
+  function renderCellDetail() {
+    var box = $('#cdetail'), N = cellSel.N, r = cellSel.r, key = cellKey(N, r), steps = CL.steps[key];
+    var h = '<header><h3>' + tex('\\tilde{\\mathcal A}^{(' + N + ',' + r + ')}') + ' &nbsp;' + cellName(N, r) + '</h3></header>';
+    var stepHtml = function (list, start) {
+      return '<ol class="steps" start="' + start + '">' + list.map(function (s) { return '<li>' + s.text + (s.tex ? '<div class="eq">' + tex(s.tex, true) + '</div>' : '') + '</li>'; }).join('') + '</ol>';
+    };
+    if (PUB) h += '<h4>Derivation</h4><p class="note seesm">See ' + SM_CELL_REF + '.</p>';
+    else {
+    /* derivation: see the paper */
+    }
+    var uses = (C.cells[N === 1 ? '1,r' : key] || {}).uses || [];
+    if (uses.length) {
+      h += '<h4>Building blocks used</h4><div class="tablewrap"><table class="blocks"><tbody>' + C.blocks.filter(function (b) { return uses.indexOf(b.id) >= 0 || b.id === 'A' || b.id === 'bn' || (b.id === 'cov' && N > 1); })
+        .map(function (b) { return '<tr><td>' + tex(b.sym) + '</td><td>' + tex(b.def) + '</td><td>' + b.name + '</td></tr>'; }).join('') + '</tbody></table></div>';
+    }
+    if (!PUB) h += '<p class="note">Source: ' + SM_CELL_REF + '.</p>';
+    box.innerHTML = h; prose(box);
+  }
+  /* @cells-end */
 
   /* ---------- static tabs ---------- */
   function renderStatic() {

@@ -106,7 +106,28 @@
     return terms.map(function (t, k) { return coefTex(t, k === 0) + bodyTex(t); }).join('\\,');
   }
 
-  function cellForm() { return null; }
+  /* @cells-begin */
+  /* ---------- cells written in geometric quantities (Table I of the paper) ----------
+   * form(x, ys): the cell A~^(j,r)_{x; ys...} with x the current index and ys the field indices.
+   * (1,r): 2 Re[(-i)^r Q^(r+1)_{xy}], Q = g - (i/2) Omega  =>  r even: (-1)^(r/2) 2 g^(r+1),  r odd: (-1)^((r+1)/2) Omega^(r+1).
+   * Returns {num, den, tex, multi}; multi = a sum that needs brackets under a derivative. */
+  function cellForm(j, r, x, ys) {
+    var y = ys[0], z = ys[1], w = ys[2];
+    if (j === 1) {
+      if (r === 0) return { num: 1, den: 1, tex: 'G_{' + x + ' ' + y + '}', multi: false };
+      if (r % 2 === 0) return { num: (r / 2) % 2 ? -2 : 2, den: 1, tex: 'g^{(' + (r + 1) + ')}_{' + x + ' ' + y + '}', multi: false };
+      return { num: ((r + 1) / 2) % 2 ? -1 : 1, den: 1, tex: '\\Omega^{(' + (r + 1) + ')}_{' + x + ' ' + y + '}', multi: false };
+    }
+    if (j === 2 && r === 0) return { num: 1, den: 1, multi: true,
+      tex: '3\\bigl[\\mathcal C\'\'^{(1)}-\\mathcal L\'^{(1)}\\bigr]_{(' + x + ' ' + y + ' ' + z + ')}+\\tfrac12\\partial_{' + z + '}\\Omega^{(2)}_{' + x + ' ' + y + '}' };
+    if (j === 2 && r === 1) { var i3 = x + ' ' + y + ' ' + z; return { num: 1, den: 1, multi: true,
+      tex: '-6\\bigl[\\mathcal C\'^{(2)}_{' + i3 + '}-\\mathcal C\'^{(2)}_{(' + i3 + ')}\\bigr]+3\\,\\partial_{(' + x + '}g^{(3)}_{' + y + ' ' + z + ')}-6\\bigl[\\mathcal L\'\'^{(2)}_{' + i3 + '}-\\mathcal L\'\'^{(2)}_{(' + i3 + ')}\\bigr]' }; }
+    if (j === 3 && r === 0) return { num: 1, den: 1, multi: true,
+      tex: '-\\tfrac43\\partial_{' + x + '}\\mathcal C\'^{(2)}_{' + y + ' ' + z + ' ' + w + '}-8\\,\\mathcal C\'\'^{(1)}_{(' + x + ' ' + y + ' ' + z + ';' + w + ')}-2\\bigl[\\mathcal D\'^{(1)}_{' + x + ' ' + y + ';' + z + ' ' + w + '}+\\mathcal D\'^{(1)}_{' + y + ' ' + z + ';' + w + ' ' + x + '}\\bigr]' +
+        '+\\tfrac23\\partial_{' + x + '}\\mathcal L\'\'^{(2)}_{' + y + ' ' + z + ' ' + w + '}+2\\,\\partial_{' + w + '}\\mathcal L\'\'^{(2)}_{' + x + ' ' + y + ' ' + z + '}-4\\,g^{(2)}_{(' + x + ' ' + y + '}g^{(1)}_{' + z + ' ' + w + ')}+4\\,\\mathcal L\'^{(1)}_{(' + x + ' ' + y + ' ' + z + ' ' + w + ')}' };
+    return null;
+  }
+  /* @cells-end */
   /* A term with its cell replaced; terms without a tabulated cell are returned unchanged. */
   function substitute(t) {
     if (t.kind !== 'cell') return { num: t.num, den: t.den, tex: bodyTex(t), done: true };
