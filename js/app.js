@@ -621,7 +621,7 @@
       b.addEventListener('click', function () { showTab(b.dataset.tab); writeHash(); });
     });
     $('#gridscroll').addEventListener('scroll', edgeState, { passive: true });
-    var pl = $('#paperlink'); if (pl) { var u = pl.getAttribute('data-href'); if (u) pl.href = u; else if (pl.getAttribute('data-cite-href')) { /* v38: until the paper is public, point to the work to cite */ pl.href = pl.getAttribute('data-cite-href'); pl.classList.add('cite'); pl.title = 'Before publication, please cite: ' + (pl.getAttribute('data-cite-title') || ''); pl.innerHTML = 'Please cite <span aria-hidden="true">&#8599;</span>'; } else { pl.classList.add('soon'); pl.setAttribute('aria-disabled', 'true'); pl.title = 'The paper is not public yet'; pl.innerHTML = 'Paper &middot; coming soon'; } }
+    var pl = $('#paperlink'); if (pl) { var u = pl.getAttribute('data-href'); if (u) pl.href = u; else if (pl.getAttribute('data-cite-href')) { /* v38: point to the work to cite; v45: the label shows it, "Cite: arXiv:2612.25307" */ pl.href = pl.getAttribute('data-cite-href'); pl.classList.add('cite'); pl.title = 'Please cite: ' + (pl.getAttribute('data-cite-title') || ''); pl.textContent = 'Cite: ' + (pl.getAttribute('data-cite') || '') + ' '; pl.insertAdjacentHTML('beforeend', '<span aria-hidden="true">&#8599;</span>'); } else { pl.classList.add('soon'); pl.setAttribute('aria-disabled', 'true'); pl.title = 'The paper is not public yet'; pl.innerHTML = 'Paper &middot; coming soon'; } }
     document.querySelectorAll('#align button').forEach(function (b) { b.addEventListener('click', function () { state.tau = parseInt(b.dataset.ax, 10); update(); }); });
     prose(document.body);
   }
