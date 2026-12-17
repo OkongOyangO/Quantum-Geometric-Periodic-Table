@@ -623,7 +623,49 @@
     $('#gridscroll').addEventListener('scroll', edgeState, { passive: true });
     var pl = $('#paperlink'); if (pl) { var u = pl.getAttribute('data-href'); if (u) pl.href = u; else if (pl.getAttribute('data-cite-href')) { /* v38: point to the work to cite; v45: the label shows it, "Cite: arXiv:2612.25307" */ pl.href = pl.getAttribute('data-cite-href'); pl.classList.add('cite'); pl.title = 'Please cite: ' + (pl.getAttribute('data-cite-title') || ''); pl.textContent = 'Cite: ' + (pl.getAttribute('data-cite') || '') + ' '; pl.insertAdjacentHTML('beforeend', '<span aria-hidden="true">&#8599;</span>'); } else { pl.classList.add('soon'); pl.setAttribute('aria-disabled', 'true'); pl.title = 'The paper is not public yet'; pl.innerHTML = 'Paper &middot; coming soon'; } }
     document.querySelectorAll('#align button').forEach(function (b) { b.addEventListener('click', function () { state.tau = parseInt(b.dataset.ax, 10); update(); }); });
+    starCount($('#starlink'));
+    fitStar(); window.addEventListener('resize', fitStar); window.addEventListener('qg-enter', fitStar);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitStar);
     prose(document.body);
+  }
+
+  /* v46: the Star link shows how many stars the public repository has, read from the GitHub API
+   * (no key needed; cached for an hour so a visitor makes at most one call an hour). Nothing is shown
+   * while the count is zero, and any failure (offline, rate limit, blocked) leaves the plain "Star". */
+  function starCount(a) {
+    if (!a || !window.fetch) return;
+    var m = /github\.com\/([^\/?#]+\/[^\/?#]+)/.exec(a.getAttribute('href') || ''); if (!m) return;
+    var key = 'qgpt-stars', now = Date.now(), c = null;
+    function show(n) {
+      var s = a.querySelector('.cnt'); if (!s || typeof n !== 'number' || !(n > 0)) return;
+      s.textContent = n < 1000 ? String(n) : (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
+      s.hidden = false;
+      a.setAttribute('aria-label', 'Star this repository on GitHub (' + n + (n === 1 ? ' star)' : ' stars)'));
+      fitStar();
+    }
+    try { c = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { c = null; }
+    if (c && c.repo === m[1] && now - c.t < 3600e3) { show(c.n); return; }
+    fetch('https://api.github.com/repos/' + m[1])
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d || typeof d.stargazers_count !== 'number') return;
+        try { localStorage.setItem(key, JSON.stringify({ repo: m[1], t: now, n: d.stargazers_count })); } catch (e) {}
+        show(d.stargazers_count);
+      })
+      .catch(function () {});
+  }
+
+  /* v46: the Cite / Star / Home pills must fit on one line. While the row is wider than the header, the Star
+   * link drops its count, then its word, and on the narrowest screens itself. Checked again on resize, after the opening
+   * screen closes and once the fonts have loaded; the pills themselves never wrap (css: .toplinks > *). */
+  function fitStar() {
+    var a = $('#starlink'), row = a && a.parentElement, w = row && row.parentElement; if (!w) return;
+    var cs = getComputedStyle(w), avail = w.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+    function over() { return row.getBoundingClientRect().width > avail + 0.5; }
+    a.classList.remove('nocnt', 'nolbl', 'nostar');
+    if (over()) a.classList.add('nocnt');
+    if (over()) a.classList.add('nolbl');
+    if (over()) a.classList.add('nostar');
   }
 
   /* v23: one place that shows a tab. Each tab keeps its own scroll position, and the layout that is

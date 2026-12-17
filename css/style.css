@@ -239,10 +239,22 @@ table.cmp td:last-child { overflow-x: auto; max-width: 0; width: 100%; }
 
 /* v16: paper link next to Home, in place of the eyebrow */
 .toplinks { float: right; display: flex; gap: 8px; align-items: center; }
-.toplinks .homebtn { float: none; }
+.toplinks .homebtn { float: none; white-space: nowrap; }
 .paperbtn { white-space: nowrap; border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: 5px 14px; font: 600 12.5px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-decoration: none; transition: background-color .18s, color .18s; }
 .paperbtn:hover { background: var(--accent); color: var(--accent-ink); }
 .paperbtn.soon { border-style: dashed; border-color: var(--line); color: var(--muted); cursor: default; pointer-events: none; font-weight: 500; }
+/* v46: GitHub Star link between Cite and Home: neutral like Home, ink text so it reads before Home; the count (after a thin rule) appears only once the repository has stars */
+.starbtn { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; border: 1px solid var(--line); color: var(--ink); border-radius: 999px; padding: 5px 12px; font: 600 12.5px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; text-decoration: none; transition: border-color .18s, color .18s; }
+.starbtn:hover, .starbtn:focus-visible { border-color: var(--accent); color: var(--accent); }
+.starbtn .ghmark { flex: none; display: block; }
+.starbtn .cnt { margin-left: 2px; padding-left: 7px; border-left: 1px solid var(--line); color: var(--muted); font-variant-numeric: tabular-nums; }
+/* v46: the row of pills stays on one line. Each pill keeps its width; on a narrow screen the paddings shrink, and the Star link
+   first drops its count, then its word, while the row would not fit (js/app.js fitStar adds .nocnt / .nolbl); on a screen
+   too narrow even for the bare mark (about 330 px and below) it steps aside (.nostar), leaving Cite and Home as before v46 */
+.toplinks > * { flex: none; }
+.starbtn.nocnt .cnt, .starbtn.nolbl .lbl, .starbtn.nostar { display: none; }
+@media (max-width: 480px) { .toplinks { gap: 6px; } .paperbtn { padding: 5px 10px; } .starbtn, .toplinks .homebtn { padding: 5px 9px; } }
+@media (max-width: 380px) { .toplinks { gap: 5px; } .paperbtn { padding: 5px 9px; } .starbtn, .toplinks .homebtn { padding: 5px 8px; } }
 .top h1 { margin-top: 0; }
 
 /* v16: arrows on the + buttons, label upright */
