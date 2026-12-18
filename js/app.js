@@ -623,7 +623,7 @@
     $('#gridscroll').addEventListener('scroll', edgeState, { passive: true });
     var pl = $('#paperlink'); if (pl) { var u = pl.getAttribute('data-href'); if (u) pl.href = u; else if (pl.getAttribute('data-cite-href')) { /* v38: point to the work to cite; v45: the label shows it, "Cite: arXiv:2612.25307" */ pl.href = pl.getAttribute('data-cite-href'); pl.classList.add('cite'); pl.title = 'Please cite: ' + (pl.getAttribute('data-cite-title') || ''); pl.textContent = 'Cite: ' + (pl.getAttribute('data-cite') || '') + ' '; pl.insertAdjacentHTML('beforeend', '<span aria-hidden="true">&#8599;</span>'); } else { pl.classList.add('soon'); pl.setAttribute('aria-disabled', 'true'); pl.title = 'The paper is not public yet'; pl.innerHTML = 'Paper &middot; coming soon'; } }
     document.querySelectorAll('#align button').forEach(function (b) { b.addEventListener('click', function () { state.tau = parseInt(b.dataset.ax, 10); update(); }); });
-    starCount($('#starlink'));
+    starCount([$('#starlink'), $('#introstar')]);
     fitStar(); window.addEventListener('resize', fitStar); window.addEventListener('qg-enter', fitStar);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitStar);
     prose(document.body);
@@ -631,16 +631,21 @@
 
   /* v46: the Star link shows how many stars the public repository has, read from the GitHub API
    * (no key needed; cached for an hour so a visitor makes at most one call an hour). Nothing is shown
-   * while the count is zero, and any failure (offline, rate limit, blocked) leaves the plain "Star". */
-  function starCount(a) {
-    if (!a || !window.fetch) return;
-    var m = /github\.com\/([^\/?#]+\/[^\/?#]+)/.exec(a.getAttribute('href') || ''); if (!m) return;
+   * while the count is zero, and any failure (offline, rate limit, blocked) leaves the plain "Star".
+   * v47: one call serves every Star link (the header's #starlink and the opening screen's #introstar). */
+  function starCount(list) {
+    list = (list || []).filter(Boolean);
+    if (!list.length || !window.fetch) return;
+    var m = /github\.com\/([^\/?#]+\/[^\/?#]+)/.exec(list[0].getAttribute('href') || ''); if (!m) return;
     var key = 'qgpt-stars', now = Date.now(), c = null;
     function show(n) {
-      var s = a.querySelector('.cnt'); if (!s || typeof n !== 'number' || !(n > 0)) return;
-      s.textContent = n < 1000 ? String(n) : (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
-      s.hidden = false;
-      a.setAttribute('aria-label', 'Star this repository on GitHub (' + n + (n === 1 ? ' star)' : ' stars)'));
+      if (typeof n !== 'number' || !(n > 0)) return;
+      var txt = n < 1000 ? String(n) : (n / 1000).toFixed(1).replace(/\.0$/, '') + 'k';
+      list.forEach(function (a) {
+        var s = a.querySelector('.cnt'); if (!s) return;
+        s.textContent = txt; s.hidden = false;
+        a.setAttribute('aria-label', 'Star this repository on GitHub (' + n + (n === 1 ? ' star)' : ' stars)'));
+      });
       fitStar();
     }
     try { c = JSON.parse(localStorage.getItem(key) || 'null'); } catch (e) { c = null; }

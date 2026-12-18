@@ -192,3 +192,23 @@ button.mod .pic { box-shadow: inset 0 0 0 1px rgba(150, 170, 255, .12); animatio
   .el { transform: none; }
   button.mod, button.mod:hover { transform: none; }
 }
+
+/* ---------- v47: GitHub Star link, top right of the opening screen ---------- */
+/* The wrapper holds the corner position and the fade on leaving; the link inside holds the entrance (an animation
+   that ends filled would block that fade). It arrives after the cards. Hover changes colour only, for the same reason. */
+.introstar-wrap { position: absolute; top: 16px; right: 18px; z-index: 6; }
+.introstar {
+  display: inline-flex; align-items: center; gap: 7px; padding: 7px 14px; border-radius: 999px; white-space: nowrap;
+  font: 600 13px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif; color: #eef2fb; text-decoration: none;
+  background: rgba(18, 23, 48, .55); border: 1px solid rgba(150, 170, 255, .35);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  opacity: 0; animation: up .9s ease 1.9s forwards;
+  transition: border-color .25s, background-color .25s, box-shadow .25s;
+}
+.introstar:hover, .introstar:focus-visible { border-color: #9db4ff; background: rgba(26, 33, 68, .84); box-shadow: 0 8px 30px rgba(70, 100, 255, .38); outline: none; }
+.introstar .ghmark { display: block; flex: none; }
+.introstar .cnt { padding-left: 8px; border-left: 1px solid rgba(150, 170, 255, .35); color: #b7c0dc; font-variant-numeric: tabular-nums; }
+#intro.leaving .introstar-wrap { opacity: 0; transition: opacity .38s ease; }
+/* on phones the title sits near the top: move the opening content down so the title clears the Star link (gap 14 px -> 34 px) */
+@media (max-width: 760px) { .hero { padding-top: 44px; } }
+@media (prefers-reduced-motion: reduce) { .introstar { animation: none; opacity: 1; } }
